@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalkGram</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+        <!-- ЗАГРУЗКА -->
+        <div id="loading-screen" class="screen active">
+            <div class="tg-loader">
+                <div class="tg-logo">
+                    <svg viewBox="0 0 240 240" width="120" height="120">
+                        <circle cx="120" cy="120" r="110" fill="#28a8e9"/>
+                        <path d="M85 120 L110 145 L165 90" stroke="white" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="tg-brand">TalkGram</div>
+                <div class="tg-subtitle">Быстрый. Безопасный. Бесплатный.</div>
+                <div class="spinner-ring"></div>
+            </div>
+        </div>
+
+        <!-- АВТОРИЗАЦИЯ -->
+        <div id="auth-screen" class="screen">
+            <div class="auth-bg">
+                <div class="auth-card">
+                    <div class="auth-logo">
+                        <svg viewBox="0 0 240 240" width="80" height="80">
+                            <circle cx="120" cy="120" r="110" fill="#28a8e9"/>
+                            <path d="M85 120 L110 145 L165 90" stroke="white" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <h1>TalkGram</h1>
+                    <p class="auth-desc">Войдите в свой аккаунт</p>
+
+                    <div class="auth-tabs">
+                        <button class="auth-tab active" onclick="switchAuthTab('login')">Вход</button>
+                        <button class="auth-tab" onclick="switchAuthTab('register')">Регистрация</button>
+                    </div>
+
+                    <form id="login-form" class="auth-form active">
+                        <div class="input-group">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="login-phone" placeholder="Номер телефона" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="login-password" placeholder="Пароль" required>
+                        </div>
+                        <button type="submit" class="btn-tg">ВОЙТИ</button>
+                    </form>
+
+                    <form id="register-form" class="auth-form">
+                        <div class="input-group">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="reg-phone" placeholder="Номер телефона" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="reg-firstname" placeholder="Имя" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="reg-lastname" placeholder="Фамилия">
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="reg-password" placeholder="Пароль" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="reg-password2" placeholder="Повторите пароль" required>
+                        </div>
+                        <button type="submit" class="btn-tg">СОЗДАТЬ АККАУНТ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ГЛАВНЫЙ ЭКРАН -->
+        <div id="main-screen" class="screen">
+            <!-- САЙДБАР -->
+            <aside class="tg-sidebar">
+                <div class="sidebar-header">
+                    <div class="menu-btn" onclick="toggleMenu()">
+                        <i class="fas fa-bars"></i>
+                    </div>
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="global-search" placeholder="Поиск" oninput="globalSearch()">
+                    </div>
+                </div>
+
+                <div class="chat-list" id="chat-list"></div>
+
+                <div class="sidebar-footer">
+                    <button class="footer-btn active" onclick="showMainTab('chats')">
+                        <i class="fas fa-comment"></i>
+                    </button>
+                    <button class="footer-btn" onclick="showMainTab('contacts')">
+                        <i class="fas fa-address-book"></i>
+                    </button>
+                    <button class="footer-btn" onclick="showMainTab('calls')">
+                        <i class="fas fa-phone"></i>
+                    </button>
+                    <button class="footer-btn" onclick="showMainTab('settings')">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ОБЛАСТЬ ЧАТА -->
+            <main class="chat-area" id="chat-area">
+                <div class="empty-state">
+                    <div class="empty-logo">
+                        <svg viewBox="0 0 240 240" width="200" height="200" opacity="0.3">
+                            <circle cx="120" cy="120" r="110" fill="#28a8e9"/>
+                            <path d="M85 120 L110 145 L165 90" stroke="white" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <h2>TalkGram</h2>
+                    <p>Выберите чат, чтобы начать общение</p>
+                    <p class="empty-hint">TalkGram — быстрый, безопасный и бесплатный мессенджер</p>
+                </div>
+            </main>
+        </div>
+
+        <!-- МЕНЮ -->
+        <div id="menu-overlay" class="overlay" onclick="closeMenu()">
+            <div class="menu-panel" onclick="event.stopPropagation()">
+                <div class="menu-profile">
+                    <img id="menu-avatar" src="" alt="">
+                    <div class="menu-profile-info">
+                        <div id="menu-name"></div>
+                        <div id="menu-phone"></div>
+                    </div>
+                </div>
+                <div class="menu-items">
+                    <div class="menu-item" onclick="openProfile()">
+                        <i class="fas fa-user"></i>
+                        <span>Мой профиль</span>
+                    </div>
+                    <div class="menu-item" onclick="openNewChat()">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Новый чат</span>
+                    </div>
+                    <div class="menu-item" onclick="openNewGroup()">
+                        <i class="fas fa-users"></i>
+                        <span>Новая группа</span>
+                    </div>
+                    <div class="menu-item" onclick="openNewChannel()">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>Новый канал</span>
+                    </div>
+                    <div class="menu-item" onclick="openContacts()">
+                        <i class="fas fa-address-book"></i>
+                        <span>Контакты</span>
+                    </div>
+                    <div class="menu-item" onclick="openCalls()">
+                        <i class="fas fa-phone"></i>
+                        <span>Звонки</span>
+                    </div>
+                    <div class="menu-item" onclick="openSettings()">
+                        <i class="fas fa-cog"></i>
+                        <span>Настройки</span>
+                    </div>
+                    <div class="menu-item" onclick="openSaved()">
+                        <i class="fas fa-bookmark"></i>
+                        <span>Избранное</span>
+                    </div>
+                    <div class="menu-item danger" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Выйти</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО ПРОФИЛЯ -->
+        <div id="profile-modal" class="modal">
+            <div class="modal-content profile-modal">
+                <div class="modal-header">
+                    <button class="btn-back" onclick="closeModal('profile-modal')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Редактировать профиль</h3>
+                    <button class="btn-check" onclick="saveProfile()"><i class="fas fa-check"></i></button>
+                </div>
+                <div class="profile-body">
+                    <div class="profile-avatar-section">
+                        <img id="profile-avatar" src="" alt="">
+                        <button class="change-avatar-btn" onclick="changeAvatar()">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                    </div>
+                    <div class="form-fields">
+                        <div class="form-field">
+                            <label>Имя</label>
+                            <input type="text" id="profile-firstname">
+                        </div>
+                        <div class="form-field">
+                            <label>Фамилия</label>
+                            <input type="text" id="profile-lastname">
+                        </div>
+                        <div class="form-field">
+                            <label>Имя пользователя</label>
+                            <input type="text" id="profile-username" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>О себе</label>
+                            <input type="text" id="profile-bio" placeholder="Расскажите о себе...">
+                        </div>
+                        <div class="form-field">
+                            <label>Номер телефона</label>
+                            <input type="text" id="profile-phone" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО НОВОГО ЧАТА -->
+        <div id="newchat-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button class="btn-back" onclick="closeModal('newchat-modal')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Новый чат</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="newchat-search" placeholder="Поиск контактов" oninput="searchNewChat()">
+                    </div>
+                    <div class="users-list" id="newchat-users"></div>
+                </div>
+            </div>
+        </div>
+        <!-- МОДАЛЬНОЕ ОКНО НОВОЙ ГРУППЫ -->
+        <div id="newgroup-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button class="btn-back" onclick="closeModal('newgroup-modal')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Новая группа</h3>
+                    <button class="btn-check" onclick="createGroup()"><i class="fas fa-check"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="group-info">
+                        <div class="group-avatar-placeholder" onclick="randomGroupAvatar()">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <input type="text" id="group-name" placeholder="Название группы">
+                        <input type="text" id="group-desc" placeholder="Описание (необязательно)">
+                    </div>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="group-search" placeholder="Добавить участников" oninput="searchGroupMembers()">
+                    </div>
+                    <div class="users-list" id="group-users"></div>
+                    <div class="selected-chips" id="selected-chips"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО НОВОГО КАНАЛА -->
+        <div id="newchannel-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button class="btn-back" onclick="closeModal('newchannel-modal')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Новый канал</h3>
+                    <button class="btn-check" onclick="createChannel()"><i class="fas fa-check"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="group-info">
+                        <div class="group-avatar-placeholder" onclick="randomChannelAvatar()">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <input type="text" id="channel-name" placeholder="Название канала">
+                        <input type="text" id="channel-desc" placeholder="Описание канала">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО КОНТАКТОВ -->
+        <div id="contacts-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button class="btn-back" onclick="closeModal('contacts-modal')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Контакты</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="contacts-search" placeholder="Поиск" oninput="searchContacts()">
+                    </div>
+                    <div class="users-list" id="contacts-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button class="btn-back" onclick="closeModal('settings-modal')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Настройки</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-section">
+                        <h4>Оформление</h4>
+                        <div class="setting-item">
+                            <span>Тёмная тема</span>
+                            <label class="toggle">
+                                <input type="checkbox" id="dark-theme" checked onchange="toggleTheme()">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h4>Уведомления</h4>
+                        <div class="setting-item">
+                            <span>Включить уведомления</span>
+                            <label class="toggle">
+                                <input type="checkbox" id="notifications" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h4>О приложении</h4>
+                        <div class="about-info">
+                            <div class="about-logo">
+                                <svg viewBox="0 0 240 240" width="60" height="60">
+                                    <circle cx="120" cy="120" r="110" fill="#28a8e9"/>
+                                    <path d="M85 120 L110 145 L165 90" stroke="white" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="about-text">
+                                <h4>TalkGram</h4>
+                                <p>Версия 1.0.0</p>
+                                <p>Быстрый. Безопасный. Бесплатный.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО ПОДАРКОВ -->
+        <div id="gifts-modal" class="modal">
+            <div class="modal-content gifts-modal">
+                <div class="modal-header">
+                    <button class="btn-back" onclick="closeModal('gifts-modal')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Отправить подарок</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="gifts-grid" id="gifts-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО СТИКЕРОВ -->
+        <div id="stickers-modal" class="modal">
+            <div class="modal-content stickers-modal">
+                <div class="modal-header">
+                    <button class="btn-back" onclick="closeModal('stickers-modal')"><i class="fas fa-arrow-left"></i></button>
+                    <h3>Стикеры</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="stickers-grid" id="stickers-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО ЗВОНКА -->
+        <div id="call-modal" class="modal call-modal">
+            <div class="call-content">
+                <div class="call-info">
+                    <img id="call-avatar" src="" alt="">
+                    <div id="call-name"></div>
+                    <div id="call-status">Звонок...</div>
+                </div>
+                <div class="call-actions">
+                    <button class="call-btn decline" onclick="endCall()">
+                        <i class="fas fa-phone-slash"></i>
+                    </button>
+                    <button class="call-btn accept" id="call-accept" onclick="acceptCall()" style="display:none">
+                        <i class="fas fa-phone"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- КОНТЕКСТНОЕ МЕНЮ СООБЩЕНИЯ -->
+        <div id="message-menu" class="context-menu">
+            <div class="context-item" onclick="replyToMessage()">
+                <i class="fas fa-reply"></i> Ответить
+            </div>
+            <div class="context-item" onclick="editMessage()">
+                <i class="fas fa-edit"></i> Изменить
+            </div>
+            <div class="context-item" onclick="copyMessage()">
+                <i class="fas fa-copy"></i> Копировать
+            </div>
+            <div class="context-item" onclick="forwardMessage()">
+                <i class="fas fa-share"></i> Переслать
+            </div>
+            <div class="context-item" onclick="deleteMessage()">
+                <i class="fas fa-trash"></i> Удалить
+            </div>
+        </div>
+
+        <!-- TOAST УВЕДОМЛЕНИЯ -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
